@@ -15,6 +15,7 @@
       background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       color: #f0f0f0;
+      padding: 24px 0;
     }
 
     .card {
@@ -24,7 +25,7 @@
       border-radius: 16px;
       padding: 48px 40px;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
     }
 
@@ -48,8 +49,40 @@
     p.subtitle {
       font-size: 0.9rem;
       color: #94a3b8;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+      width: auto;
+    }
+
+    .tab-btn:hover:not(:disabled) { background: rgba(255,255,255,0.08); color: #f0f0f0; transform: none; opacity: 1; }
+    .tab-btn.active { background: linear-gradient(90deg, #7c3aed, #3b82f6); color: #fff; }
+    .tab-btn.active:hover { opacity: 1; transform: none; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     label {
       display: block;
@@ -61,7 +94,8 @@
       letter-spacing: 0.05em;
     }
 
-    input[type="url"] {
+    input[type="url"],
+    input[type="text"] {
       width: 100%;
       padding: 14px 16px;
       border-radius: 10px;
@@ -74,14 +108,47 @@
       margin-bottom: 24px;
     }
 
-    input[type="url"]::placeholder { color: #64748b; }
+    input[type="url"]::placeholder,
+    input[type="text"]::placeholder { color: #64748b; }
 
-    input[type="url"]:focus {
+    input[type="url"]:focus,
+    input[type="text"]:focus {
       border-color: #a78bfa;
       box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
     }
 
-    button {
+    /* File drop zone */
+    .drop-zone {
+      width: 100%;
+      min-height: 120px;
+      border: 2px dashed rgba(167, 139, 250, 0.4);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 24px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #a78bfa;
+      background: rgba(167, 139, 250, 0.08);
+    }
+
+    .drop-zone .drop-icon { font-size: 2rem; }
+    .drop-zone .drop-label { font-size: 0.9rem; color: #94a3b8; }
+    .drop-zone .drop-hint { font-size: 0.78rem; color: #64748b; }
+    .drop-zone .file-chosen { font-size: 0.88rem; color: #a78bfa; font-weight: 600; }
+
+    input[type="file"] { display: none; }
+
+    .action-btn {
       width: 100%;
       padding: 14px;
       border-radius: 10px;
@@ -95,9 +162,9 @@
       letter-spacing: 0.03em;
     }
 
-    button:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
-    button:active:not(:disabled) { transform: translateY(0); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .action-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .action-btn:active:not(:disabled) { transform: translateY(0); }
+    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     #status {
       margin-top: 20px;
@@ -157,35 +224,116 @@
       </svg>
       <h1>BookFromHub</h1>
     </div>
-    <p class="subtitle">Turn any public GitHub repository's markdown files into a PDF book.</p>
+    <p class="subtitle">Convert Markdown &amp; DOCX files to PDF — from a GitHub repo, a file upload, or a URL.</p>
 
-    <label for="repoUrl">GitHub Repository URL</label>
-    <input
-      type="url"
-      id="repoUrl"
-      placeholder="https://github.com/user/repo"
-      autocomplete="off"
-      spellcheck="false"
-    />
+    <!-- Tab bar -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="repo"   role="tab" aria-selected="true"  onclick="switchTab('repo')">🐙 GitHub Repo</button>
+      <button class="tab-btn"        data-tab="upload" role="tab" aria-selected="false" onclick="switchTab('upload')">📤 Upload File</button>
+      <button class="tab-btn"        data-tab="url"    role="tab" aria-selected="false" onclick="switchTab('url')">🔗 File URL</button>
+    </div>
 
-    <button id="generateBtn" onclick="generate()">📄 Generate PDF</button>
+    <!-- Tab 1: GitHub Repo -->
+    <div id="tab-repo" class="tab-pane active" role="tabpanel">
+      <label for="repoUrl">GitHub Repository URL</label>
+      <input
+        type="url"
+        id="repoUrl"
+        placeholder="https://github.com/user/repo"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="generateBtn" class="action-btn" onclick="generate()">📄 Generate PDF</button>
+    </div>
+
+    <!-- Tab 2: Upload File -->
+    <div id="tab-upload" class="tab-pane" role="tabpanel">
+      <label>Upload Markdown or DOCX File</label>
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()"
+           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <span class="drop-icon">📁</span>
+        <span class="drop-label" id="dropLabel">Click to browse or drag &amp; drop</span>
+        <span class="drop-hint">.md or .docx files supported</span>
+      </div>
+      <input type="file" id="fileInput" accept=".md,.docx" onchange="onFileSelected(event)" />
+      <button id="uploadBtn" class="action-btn" onclick="uploadFile()">📤 Upload &amp; Convert to PDF</button>
+    </div>
+
+    <!-- Tab 3: File URL -->
+    <div id="tab-url" class="tab-pane" role="tabpanel">
+      <label for="fileUrl">URL to Markdown or DOCX File</label>
+      <input
+        type="url"
+        id="fileUrl"
+        placeholder="https://example.com/document.md"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="convertUrlBtn" class="action-btn" onclick="convertFromUrl()">🔗 Convert URL to PDF</button>
+    </div>
 
     <div id="status"></div>
   </div>
 
   <script>
+    // ── Tab switching ──────────────────────────────────────────────
+    function switchTab(name) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isActive = b.dataset.tab === name;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      document.getElementById('tab-' + name).classList.add('active');
+      hideStatus();
+    }
+
+    // ── Shared helpers ─────────────────────────────────────────────
+    function showStatus(msg, type) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = type;
+    }
+
+    function hideStatus() {
+      const el = document.getElementById('status');
+      el.textContent = '';
+      el.className = '';
+    }
+
+    function setLoading(btn, loading, defaultLabel) {
+      btn.disabled = loading;
+      btn.innerHTML = loading ? '<span class="spinner"></span> Converting…' : defaultLabel;
+    }
+
+    async function handleResponse(response, defaultFileName) {
+      if (!response.ok) {
+        const text = await response.text();
+        let msg = 'An error occurred.';
+        try { const j = JSON.parse(text); msg = j.detail || j.title || text; } catch { msg = text; }
+        showStatus('Error: ' + msg, 'error');
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = defaultFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showStatus('✅ PDF generated and downloaded successfully!', 'success');
+    }
+
+    // ── Tab 1: GitHub Repo ─────────────────────────────────────────
     async function generate() {
       const repoUrl = document.getElementById('repoUrl').value.trim();
       const btn = document.getElementById('generateBtn');
-      const status = document.getElementById('status');
 
-      if (!repoUrl) {
-        showStatus('Please enter a GitHub repository URL.', 'error');
-        return;
-      }
+      if (!repoUrl) { showStatus('Please enter a GitHub repository URL.', 'error'); return; }
 
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Generating PDF…';
+      setLoading(btn, true, '📄 Generate PDF');
       showStatus('Fetching repository contents and building PDF…', 'info');
 
       try {
@@ -194,46 +342,116 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ repoUrl })
         });
-
-        if (!response.ok) {
-          const text = await response.text();
-          let msg = 'An error occurred.';
-          try {
-            const json = JSON.parse(text);
-            msg = json.detail || json.title || text;
-          } catch { msg = text; }
-          showStatus('Error: ' + msg, 'error');
-          return;
-        }
-
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
         const repoName = repoUrl.split('/').filter(Boolean).pop() || 'book';
-        a.href = url;
-        a.download = repoName + '-book.pdf';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-
-        showStatus('✅ PDF generated and downloaded successfully!', 'success');
+        await handleResponse(response, repoName + '-book.pdf');
       } catch (err) {
         showStatus('Network error: ' + err.message, 'error');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '📄 Generate PDF';
+        setLoading(btn, false, '📄 Generate PDF');
       }
-    }
-
-    function showStatus(msg, type) {
-      const el = document.getElementById('status');
-      el.textContent = msg;
-      el.className = type;
     }
 
     document.getElementById('repoUrl').addEventListener('keydown', e => {
       if (e.key === 'Enter') generate();
+    });
+
+    // ── Tab 2: Upload File ─────────────────────────────────────────
+    let selectedFile = null;
+
+    function onFileSelected(e) {
+      selectedFile = e.target.files[0] || null;
+      updateDropLabel();
+    }
+
+    function updateDropLabel() {
+      const label = document.getElementById('dropLabel');
+      if (selectedFile) {
+        // Sanitize display: show only safe characters from the filename
+        const safeName = selectedFile.name.replace(/[^\w.\-\s]/g, '_');
+        label.textContent = safeName;
+        label.className = 'file-chosen';
+      } else {
+        label.textContent = 'Click to browse or drag & drop';
+        label.className = 'drop-label';
+      }
+    }
+
+    function onDragOver(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.add('drag-over');
+    }
+
+    function onDragLeave(e) {
+      document.getElementById('dropZone').classList.remove('drag-over');
+    }
+
+    function onDrop(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        selectedFile = file;
+        updateDropLabel();
+      }
+    }
+
+    async function uploadFile() {
+      const btn = document.getElementById('uploadBtn');
+
+      if (!selectedFile) { showStatus('Please select a file to upload.', 'error'); return; }
+
+      const ext = selectedFile.name.split('.').pop().toLowerCase();
+      if (ext !== 'md' && ext !== 'docx') {
+        showStatus('Only .md and .docx files are supported.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      setLoading(btn, true, '📤 Upload & Convert to PDF');
+      showStatus('Uploading and converting file…', 'info');
+
+      try {
+        const response = await fetch('/upload', { method: 'POST', body: formData });
+        const baseName = selectedFile.name.replace(/\.[^.]+$/, '');
+        await handleResponse(response, baseName + '.pdf');
+      } catch (err) {
+        showStatus('Network error: ' + err.message, 'error');
+      } finally {
+        setLoading(btn, false, '📤 Upload & Convert to PDF');
+      }
+    }
+
+    // ── Tab 3: File URL ────────────────────────────────────────────
+    async function convertFromUrl() {
+      const fileUrl = document.getElementById('fileUrl').value.trim();
+      const btn = document.getElementById('convertUrlBtn');
+
+      if (!fileUrl) { showStatus('Please enter a URL.', 'error'); return; }
+
+      setLoading(btn, true, '🔗 Convert URL to PDF');
+      showStatus('Downloading and converting file…', 'info');
+
+      try {
+        const response = await fetch('/convert-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileUrl })
+        });
+        const urlParts = fileUrl.split('/').filter(Boolean);
+        const rawName = urlParts.pop() || 'document';
+        const baseName = rawName.replace(/\.[^.]+$/, '');
+        await handleResponse(response, baseName + '.pdf');
+      } catch (err) {
+        showStatus('Network error: ' + err.message, 'error');
+      } finally {
+        setLoading(btn, false, '🔗 Convert URL to PDF');
+      }
+    }
+
+    document.getElementById('fileUrl').addEventListener('keydown', e => {
+      if (e.key === 'Enter') convertFromUrl();
     });
   </script>
 </body>
